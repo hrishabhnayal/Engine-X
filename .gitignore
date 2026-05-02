@@ -1,0 +1,10 @@
+/target/
+/.github/
+/.idea/
+/*.iml
+/.classpath
+/.project
+/.settings/
+/out/
+/.vscode/
+TODOs.txt
