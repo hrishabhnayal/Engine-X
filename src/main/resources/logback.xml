@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- File appender for benchmark logs -->
+    <appender name="BENCHMARK_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>logs/benchmark.log</file>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] - %msg%n</pattern>
+        </encoder>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>logs/benchmark.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <maxFileSize>100MB</maxFileSize>
+            <maxHistory>10</maxHistory>
+            <totalSizeCap>1GB</totalSizeCap>
+        </rollingPolicy>
+    </appender>
+
+    <!-- Async appender to prevent blocking in performance-critical code -->
+    <appender name="ASYNC_BENCHMARK" class="ch.qos.logback.classic.AsyncAppender">
+        <queueSize>512</queueSize>
+        <discardingThreshold>0</discardingThreshold>
+        <includeCallerData>false</includeCallerData>
+        <appender-ref ref="BENCHMARK_FILE" />
+    </appender>
+
+    <!-- Benchmarking logger for PositionEvaluator -->
+    <logger name="com.enginex.benchmark" level="INFO" additivity="false">
+        <appender-ref ref="ASYNC_BENCHMARK" />
+    </logger>
+
+    <!-- Root logger configuration - set to OFF to disable other logging -->
+    <root level="OFF">
+    </root>
+</configuration>

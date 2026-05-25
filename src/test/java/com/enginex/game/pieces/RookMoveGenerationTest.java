@@ -18,17 +18,16 @@ class RookMoveGenerationTest {
         board = new Board();
     }
 
-
-
     @Test
     void rook_moves_horizontally_and_vertically_from_center() {
         Piece rook = new Rook(Color.WHITE);
         board.clearBoard();
-        board.getSquares()[4][4] = rook;
-        
+        board.getBoardArray()[4][4] = rook;
+
         List<Move> moves = rook.generatePseudoLegalMoves(board, 4, 4);
-        
-        // From center with clear path, rook should have 14 moves (7 horizontal + 7 vertical)
+
+        // From center with clear path, rook should have 14 moves (7 horizontal + 7
+        // vertical)
         assertThat(moves).hasSize(14);
     }
 
@@ -36,10 +35,10 @@ class RookMoveGenerationTest {
     void rook_moves_horizontally() {
         Piece rook = new Rook(Color.WHITE);
         board.clearBoard();
-        board.getSquares()[4][4] = rook;
-        
+        board.getBoardArray()[4][4] = rook;
+
         List<Move> moves = rook.generatePseudoLegalMoves(board, 4, 4);
-        
+
         // Should have horizontal moves
         assertThat(moves).anyMatch(m -> m.getToRow() == 4 && m.getToCol() == 5);
         assertThat(moves).anyMatch(m -> m.getToRow() == 4 && m.getToCol() == 3);
@@ -51,10 +50,10 @@ class RookMoveGenerationTest {
     void rook_moves_vertically() {
         Piece rook = new Rook(Color.WHITE);
         board.clearBoard();
-        board.getSquares()[4][4] = rook;
-        
+        board.getBoardArray()[4][4] = rook;
+
         List<Move> moves = rook.generatePseudoLegalMoves(board, 4, 4);
-        
+
         // Should have vertical moves
         assertThat(moves).anyMatch(m -> m.getToRow() == 5 && m.getToCol() == 4);
         assertThat(moves).anyMatch(m -> m.getToRow() == 3 && m.getToCol() == 4);
@@ -66,44 +65,44 @@ class RookMoveGenerationTest {
     void rook_blocked_by_piece() {
         Piece rook = new Rook(Color.WHITE);
         board.clearBoard();
-        board.getSquares()[4][4] = rook;
-        
+        board.getBoardArray()[4][4] = rook;
+
         // Block vertical path
-        board.getSquares()[6][4] = new Pawn(Color.WHITE);
-        
+        board.getBoardArray()[6][4] = new Pawn(Color.WHITE);
+
         List<Move> moves = rook.generatePseudoLegalMoves(board, 4, 4);
-        
+
         // Should not move beyond the blocking piece vertically
         assertThat(moves)
-            .filteredOn(m -> m.getToCol() == 4 && m.getToRow() > 6)
-            .isEmpty();
+                .filteredOn(m -> m.getToCol() == 4 && m.getToRow() > 6)
+                .isEmpty();
     }
 
     @Test
     void rook_can_capture_enemy_piece() {
         Piece rook = new Rook(Color.WHITE);
         board.clearBoard();
-        board.getSquares()[4][4] = rook;
-        
+        board.getBoardArray()[4][4] = rook;
+
         // Place enemy piece on horizontal line
-        board.getSquares()[4][6] = new Pawn(Color.BLACK);
-        
+        board.getBoardArray()[4][6] = new Pawn(Color.BLACK);
+
         List<Move> moves = rook.generatePseudoLegalMoves(board, 4, 4);
-        
+
         // Should have move to capture
         assertThat(moves)
-            .filteredOn(m -> m.getToRow() == 4 && m.getToCol() == 6)
-            .hasSize(1);
+                .filteredOn(m -> m.getToRow() == 4 && m.getToCol() == 6)
+                .hasSize(1);
     }
 
     @Test
     void rook_cannot_move_diagonally() {
         Piece rook = new Rook(Color.WHITE);
         board.clearBoard();
-        board.getSquares()[4][4] = rook;
-        
+        board.getBoardArray()[4][4] = rook;
+
         List<Move> moves = rook.generatePseudoLegalMoves(board, 4, 4);
-        
+
         // Should not have diagonal moves
         assertThat(moves).noneMatch(m -> {
             int rowDiff = Math.abs(m.getToRow() - 4);
@@ -116,10 +115,10 @@ class RookMoveGenerationTest {
     void rook_from_corner() {
         Piece rook = new Rook(Color.WHITE);
         board.clearBoard();
-        board.getSquares()[0][0] = rook;
-        
+        board.getBoardArray()[0][0] = rook;
+
         List<Move> moves = rook.generatePseudoLegalMoves(board, 0, 0);
-        
+
         // From corner, rook should have 14 moves (7 right + 7 down)
         assertThat(moves).hasSize(14);
     }
@@ -129,10 +128,10 @@ class RookMoveGenerationTest {
         Piece rook = new Rook(Color.WHITE);
         // Clear board except rook
         board.clearBoard();
-        board.getSquares()[4][4] = rook;
-        
+        board.getBoardArray()[4][4] = rook;
+
         List<Move> moves = rook.generatePseudoLegalMoves(board, 4, 4);
-        
+
         // All moves must be horizontal or vertical
         assertThat(moves).allMatch(m -> {
             int rowDiff = Math.abs(m.getToRow() - 4);

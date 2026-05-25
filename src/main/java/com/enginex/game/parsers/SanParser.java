@@ -141,7 +141,7 @@ public class SanParser {
         if (possibleSources.isEmpty()) {
             throw new InvalidMoveException("No legal move found for: "
                     + (pieceType != PieceType.PAWN ? pieceType.toString() : "")
-                    + "to "
+                    + " to "
                     + Board.toSquare(targetRow, targetCol));
         }
 

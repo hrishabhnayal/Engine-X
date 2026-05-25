@@ -26,14 +26,16 @@ public class App {
 
             try {
                 MoveResponse response = gameController.process(inputMove);
-                System.out.println(response.formatForConsole());
-                gameController.printBoard();
-
                 if (response.isGameOver()) {
+                    System.out.println();
+                    gameController.printBoard();
+                    System.out.println("Game over: " + response.getStatusMessage());
                     break;
                 }
+                System.out.println(response.formatForConsole());
             } catch (EngineException exception) {
-                System.out.println("Error: " + exception.getMessage());
+                System.err.println("Error: " + exception.getMessage());
+                System.exit(1);
             }
         }
 

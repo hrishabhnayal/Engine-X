@@ -9,11 +9,16 @@ import com.enginex.game.GameState;
 import com.enginex.game.move.Move;
 
 public class EngineSearchService {
+    // TODO: implement position caching
     private static final int MAX_DEPTH = 3;
     private final SearchEngine engine;
 
     public EngineSearchService() {
-        this.engine = new MinimaxSearchEngine();
+        this(new SearchEngine());
+    }
+
+    public EngineSearchService(SearchEngine engine) {
+        this.engine = engine;
     }
 
     public SearchResult findBestMove(GameState gameState) {
@@ -36,14 +41,23 @@ public class EngineSearchService {
         Move bestMove = null;
         int bestEvaluation = (currentTurn == Color.WHITE) ? Integer.MIN_VALUE : Integer.MAX_VALUE;
 
-        for (Map.Entry<Move, Integer> entry : moveEvaluations.entrySet()) {
-            Move move = entry.getKey();
-            int evaluation = entry.getValue();
-            if ((currentTurn == Color.WHITE && evaluation > bestEvaluation) ||
-                    (currentTurn == Color.BLACK && evaluation < bestEvaluation)) {
-                bestEvaluation = evaluation;
-                bestMove = move;
-            }
+        switch (currentTurn) {
+            case WHITE:
+                for (Map.Entry<Move, Integer> entry : moveEvaluations.entrySet()) {
+                    if (entry.getValue() > bestEvaluation) {
+                        bestEvaluation = entry.getValue();
+                        bestMove = entry.getKey();
+                    }
+                }
+                break;
+            case BLACK:
+                for (Map.Entry<Move, Integer> entry : moveEvaluations.entrySet()) {
+                    if (entry.getValue() < bestEvaluation) {
+                        bestEvaluation = entry.getValue();
+                        bestMove = entry.getKey();
+                    }
+                }
+                break;
         }
 
         return new SearchResult(bestMove, bestEvaluation);

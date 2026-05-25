@@ -26,7 +26,7 @@ public class GameController {
         } catch (InvalidMoveException e) {
             return new MoveResponse(null, false, e.getMessage(), 0);
         }
-        printBoard();
+
 
         if (gameState.isGameOver()) {
             return new MoveResponse(

@@ -22,13 +22,14 @@ class InvalidMoveExceptionTest {
         // push one or two squares)
         assertThatThrownBy(() -> gameState.applyMove("e5"))
                 .isInstanceOf(InvalidMoveException.class)
-                .hasMessageContaining("No legal move found for: to e5");
+                .hasMessageContaining("No legal move found for:  to e5");
     }
 
     @Test
-    void applyMove_san_throws_InvalidMoveException_for_wrong_side_piece() {
+    void applyMove_throws_InvalidMoveException_for_wrong_side_piece() {
         // Trying to move a black pawn (e7-e5) on White's turn is illegal
-        assertThatThrownBy(() -> gameState.applyMove("e7e5"))
+        Move blackPawnMove = new Move(6, 4, 4, 4); // e7 to e5
+        assertThatThrownBy(() -> gameState.applyMove(blackPawnMove))
                 .isInstanceOf(InvalidMoveException.class);
     }
 

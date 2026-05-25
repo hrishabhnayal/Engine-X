@@ -21,16 +21,16 @@ class CheckDetectionTest {
         // Clear board
         for (int r = 0; r < 8; r++) {
             for (int c = 0; c < 8; c++) {
-                board.getSquares()[r][c] = null;
+                board.getBoardArray()[r][c] = null;
             }
         }
-        
+
         // White king at (4, 4)
-        board.getSquares()[4][4] = new King(Color.WHITE); //e5
-        
+        board.getBoardArray()[4][4] = new King(Color.WHITE); // e5
+
         // Black pawn at d6 to attack king
-        board.getSquares()[5][3] = new Pawn(Color.BLACK); //d6
-        
+        board.getBoardArray()[5][3] = new Pawn(Color.BLACK); // d6
+
         assertThat(CheckDetector.isKingInCheck(board, Color.WHITE)).isTrue();
     }
 
@@ -39,16 +39,16 @@ class CheckDetectionTest {
         // Clear board
         for (int r = 0; r < 8; r++) {
             for (int c = 0; c < 8; c++) {
-                board.getSquares()[r][c] = null;
+                board.getBoardArray()[r][c] = null;
             }
         }
-        
+
         // White king at (4, 4)
-        board.getSquares()[4][4] = new King(Color.WHITE);
-        
+        board.getBoardArray()[4][4] = new King(Color.WHITE);
+
         // Black knight at (5, 6) to attack king
-        board.getSquares()[5][6] = new Knight(Color.BLACK);
-        
+        board.getBoardArray()[5][6] = new Knight(Color.BLACK);
+
         assertThat(CheckDetector.isKingInCheck(board, Color.WHITE)).isTrue();
     }
 
@@ -57,16 +57,16 @@ class CheckDetectionTest {
         // Clear board
         for (int r = 0; r < 8; r++) {
             for (int c = 0; c < 8; c++) {
-                board.getSquares()[r][c] = null;
+                board.getBoardArray()[r][c] = null;
             }
         }
-        
+
         // White king at (4, 4)
-        board.getSquares()[4][4] = new King(Color.WHITE);
-        
+        board.getBoardArray()[4][4] = new King(Color.WHITE);
+
         // Black bishop at (6, 6) on diagonal
-        board.getSquares()[6][6] = new Bishop(Color.BLACK);
-        
+        board.getBoardArray()[6][6] = new Bishop(Color.BLACK);
+
         assertThat(CheckDetector.isKingInCheck(board, Color.WHITE)).isTrue();
     }
 
@@ -75,16 +75,16 @@ class CheckDetectionTest {
         // Clear board
         for (int r = 0; r < 8; r++) {
             for (int c = 0; c < 8; c++) {
-                board.getSquares()[r][c] = null;
+                board.getBoardArray()[r][c] = null;
             }
         }
-        
+
         // White king at (4, 4)
-        board.getSquares()[4][4] = new King(Color.WHITE);
-        
+        board.getBoardArray()[4][4] = new King(Color.WHITE);
+
         // Black rook at (4, 6) on same rank
-        board.getSquares()[4][6] = new Rook(Color.BLACK);
-        
+        board.getBoardArray()[4][6] = new Rook(Color.BLACK);
+
         assertThat(CheckDetector.isKingInCheck(board, Color.WHITE)).isTrue();
     }
 
@@ -93,16 +93,16 @@ class CheckDetectionTest {
         // Clear board
         for (int r = 0; r < 8; r++) {
             for (int c = 0; c < 8; c++) {
-                board.getSquares()[r][c] = null;
+                board.getBoardArray()[r][c] = null;
             }
         }
-        
+
         // White king at (4, 4)
-        board.getSquares()[4][4] = new King(Color.WHITE);
-        
+        board.getBoardArray()[4][4] = new King(Color.WHITE);
+
         // Black queen at (6, 6) on diagonal
-        board.getSquares()[6][6] = new Queen(Color.BLACK);
-        
+        board.getBoardArray()[6][6] = new Queen(Color.BLACK);
+
         assertThat(CheckDetector.isKingInCheck(board, Color.WHITE)).isTrue();
     }
 
@@ -111,13 +111,13 @@ class CheckDetectionTest {
         // Clear board
         for (int r = 0; r < 8; r++) {
             for (int c = 0; c < 8; c++) {
-                board.getSquares()[r][c] = null;
+                board.getBoardArray()[r][c] = null;
             }
         }
-        
+
         // White king at (4, 4) with no attackers
-        board.getSquares()[4][4] = new King(Color.WHITE);
-        
+        board.getBoardArray()[4][4] = new King(Color.WHITE);
+
         assertThat(CheckDetector.isKingInCheck(board, Color.WHITE)).isFalse();
     }
 
@@ -126,17 +126,17 @@ class CheckDetectionTest {
         // Clear board
         for (int r = 0; r < 8; r++) {
             for (int c = 0; c < 8; c++) {
-                board.getSquares()[r][c] = null;
+                board.getBoardArray()[r][c] = null;
             }
         }
-        
+
         // White king at (4, 4)
-        board.getSquares()[4][4] = new King(Color.WHITE);
-        
+        board.getBoardArray()[4][4] = new King(Color.WHITE);
+
         // Black bishop at (6, 6) but piece blocks at (5, 5)
-        board.getSquares()[5][5] = new Pawn(Color.WHITE);
-        board.getSquares()[6][6] = new Bishop(Color.BLACK);
-        
+        board.getBoardArray()[5][5] = new Pawn(Color.WHITE);
+        board.getBoardArray()[6][6] = new Bishop(Color.BLACK);
+
         assertThat(CheckDetector.isKingInCheck(board, Color.WHITE)).isFalse();
     }
 
@@ -145,16 +145,16 @@ class CheckDetectionTest {
         // Clear board
         for (int r = 0; r < 8; r++) {
             for (int c = 0; c < 8; c++) {
-                board.getSquares()[r][c] = null;
+                board.getBoardArray()[r][c] = null;
             }
         }
-        
+
         // White king at (4, 4)
-        board.getSquares()[4][4] = new King(Color.WHITE);
-        
+        board.getBoardArray()[4][4] = new King(Color.WHITE);
+
         // White bishop (friendly) at (6, 6)
-        board.getSquares()[6][6] = new Bishop(Color.WHITE);
-        
+        board.getBoardArray()[6][6] = new Bishop(Color.WHITE);
+
         assertThat(CheckDetector.isKingInCheck(board, Color.WHITE)).isFalse();
     }
 
@@ -163,16 +163,16 @@ class CheckDetectionTest {
         // Clear board
         for (int r = 0; r < 8; r++) {
             for (int c = 0; c < 8; c++) {
-                board.getSquares()[r][c] = null;
+                board.getBoardArray()[r][c] = null;
             }
         }
-        
+
         // Black king at (4, 4)
-        board.getSquares()[4][4] = new King(Color.BLACK); //e5
-        
+        board.getBoardArray()[4][4] = new King(Color.BLACK); // e5
+
         // White pawn at d4 to attack king
-        board.getSquares()[3][3] = new Pawn(Color.WHITE); //d4
-        
+        board.getBoardArray()[3][3] = new Pawn(Color.WHITE); // d4
+
         assertThat(CheckDetector.isKingInCheck(board, Color.BLACK)).isTrue();
     }
 
@@ -181,17 +181,17 @@ class CheckDetectionTest {
         // Clear board
         for (int r = 0; r < 8; r++) {
             for (int c = 0; c < 8; c++) {
-                board.getSquares()[r][c] = null;
+                board.getBoardArray()[r][c] = null;
             }
         }
-        
+
         // White king at (4, 4)
-        board.getSquares()[4][4] = new King(Color.WHITE);
-        
+        board.getBoardArray()[4][4] = new King(Color.WHITE);
+
         // Multiple black pieces attacking
-        board.getSquares()[3][3] = new Pawn(Color.BLACK);
-        board.getSquares()[4][6] = new Rook(Color.BLACK);
-        
+        board.getBoardArray()[3][3] = new Pawn(Color.BLACK);
+        board.getBoardArray()[4][6] = new Rook(Color.BLACK);
+
         assertThat(CheckDetector.isKingInCheck(board, Color.WHITE)).isTrue();
     }
 
@@ -200,13 +200,13 @@ class CheckDetectionTest {
         // Clear board
         for (int r = 0; r < 8; r++) {
             for (int c = 0; c < 8; c++) {
-                board.getSquares()[r][c] = null;
+                board.getBoardArray()[r][c] = null;
             }
         }
-        
+
         // Black bishop at (6, 6)
-        board.getSquares()[6][6] = new Bishop(Color.BLACK);
-        
+        board.getBoardArray()[6][6] = new Bishop(Color.BLACK);
+
         // Square (4, 4) should be attacked by bishop at (6, 6)
         assertThat(CheckDetector.isSquareAttacked(board, 4, 4, Color.BLACK)).isTrue();
     }
@@ -216,16 +216,16 @@ class CheckDetectionTest {
         // Clear board
         for (int r = 0; r < 8; r++) {
             for (int c = 0; c < 8; c++) {
-                board.getSquares()[r][c] = null;
+                board.getBoardArray()[r][c] = null;
             }
         }
-        
+
         // Black bishop at (6, 6)
-        board.getSquares()[6][6] = new Bishop(Color.BLACK); //g7
-        
+        board.getBoardArray()[6][6] = new Bishop(Color.BLACK); // g7
+
         // Blocking piece at (5, 5)
-        board.getSquares()[5][5] = new Pawn(Color.BLACK); //f6
-        
+        board.getBoardArray()[5][5] = new Pawn(Color.BLACK); // f6
+
         // Square (3, 3)-> d4 should NOT be attacked
         assertThat(CheckDetector.isSquareAttacked(board, 3, 3, Color.BLACK)).isFalse();
     }

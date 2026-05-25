@@ -1,191 +1,113 @@
 package com.enginex.game.move;
 
-import com.enginex.game.Board;
-import com.enginex.game.Color;
 import com.enginex.game.GameState;
 import com.enginex.game.pieces.Pawn;
-import com.enginex.game.pieces.Piece;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.*;
 
+import java.util.List;
+
 class EnPassantTest {
     private GameState gameState;
-    private Board board;
 
     @BeforeEach
     void setUp() {
         gameState = GameState.initial();
-        board = gameState.getBoardState();
     }
 
     @Test
     void white_pawn_can_capture_black_pawn_via_en_passant() {
-        // Setup: White pawn on rank 4, black pawn on rank 6 (adjacent file)
-        // Black pawn double-pushes to rank 4
-        
-        // Clear board for controlled test
-        for (int r = 0; r < 8; r++) {
-            for (int c = 0; c < 8; c++) {
-                board.getSquares()[r][c] = null;
-            }
-        }
-        
-        // Place white pawn on rank 4 (row=4, col=0)
-        Piece whitePawn = new Pawn(Color.WHITE);
-        board.getSquares()[4][0] = whitePawn;
-        
-        // Place black pawn on rank 6 (row=2, col=1)
-        Piece blackPawn = new Pawn(Color.BLACK);
-        board.getSquares()[2][1] = blackPawn;
-        
-        // Black pawn double-pushes to rank 4 (row=4, col=1)
-        // This should set en passant target square to (row=3, col=1)
-        gameState = GameState.initial(); // Reset to clean state
-        
-        // Verify en passant target is set after double push
-        assertThat(gameState.getEnPassantTargetSquare()).isNull();
+        gameState.applyMove("e4");
+        gameState.applyMove("a6");
+        gameState.applyMove("e5");
+        gameState.applyMove("d5"); // Black double push
+
+        assertThat(gameState.getEnPassantTargetSquare()).isEqualTo("d6");
+
+        List<Move> legalMoves = gameState.getLegalMoves();
+        assertThat(legalMoves)
+                .anyMatch(m -> m.getMoveType() == MoveType.EN_PASSANT && m.getToRow() == 5 && m.getToCol() == 3);
     }
 
     @Test
     void en_passant_capture_white_captures_black() {
-        // Setup: More realistic en passant scenario
-        // White pawn at d5 (row=3, col=3), black pawn at e7 (row=1, col=4)
-        
-        for (int r = 0; r < 8; r++) {
-            for (int c = 0; c < 8; c++) {
-                board.getSquares()[r][c] = null;
-            }
-        }
-        
-        Piece whitePawn = new Pawn(Color.WHITE);
-        board.getSquares()[3][3] = whitePawn;
-        
-        Piece blackPawn = new Pawn(Color.BLACK);
-        board.getSquares()[1][4] = blackPawn;
-        
-        // Black would need to double-push to e5 (row=3, col=4)
-        // Then white can capture en passant
-        
-        gameState = GameState.initial();
-        assertThat(gameState.getEnPassantTargetSquare()).isNull();
+        gameState.applyMove("e4");
+        gameState.applyMove("a6");
+        gameState.applyMove("e5");
+        gameState.applyMove("d5"); // Black double push
+        gameState.applyMove("exd6"); // White captures en passant
+
+        // Pawn should be at d6, e5 should be empty, d5 should be empty
+        assertThat(gameState.getBoardState().getPieceAt("d6")).isInstanceOf(Pawn.class);
+        assertThat(gameState.getBoardState().getPieceAt("e5")).isNull();
+        assertThat(gameState.getBoardState().getPieceAt("d5")).isNull();
     }
 
     @Test
     void en_passant_capture_black_captures_white() {
-        // Black pawn at rank 4, white pawn double-pushes to rank 4
-        
-        for (int r = 0; r < 8; r++) {
-            for (int c = 0; c < 8; c++) {
-                board.getSquares()[r][c] = null;
-            }
-        }
-        
-        Piece blackPawn = new Pawn(Color.BLACK);
-        board.getSquares()[3][2] = blackPawn;
-        
-        Piece whitePawn = new Pawn(Color.WHITE);
-        board.getSquares()[6][1] = whitePawn;
-        
-        gameState = GameState.initial();
-        assertThat(gameState.getEnPassantTargetSquare()).isNull();
+        gameState.applyMove("a3");
+        gameState.applyMove("d5");
+        gameState.applyMove("h3");
+        gameState.applyMove("d4");
+        gameState.applyMove("e4"); // White double push
+
+        assertThat(gameState.getEnPassantTargetSquare()).isEqualTo("e3");
+        gameState.applyMove("dxe3"); // Black captures en passant
+
+        // Pawn should be at e3, d4 should be empty, e4 should be empty
+        assertThat(gameState.getBoardState().getPieceAt("e3")).isInstanceOf(Pawn.class);
+        assertThat(gameState.getBoardState().getPieceAt("d4")).isNull();
+        assertThat(gameState.getBoardState().getPieceAt("e4")).isNull();
     }
 
     @Test
     void en_passant_target_square_cleared_on_non_pawn_move() {
-        // After setting en passant target, if a non-pawn move is made, target should be cleared
+        gameState.applyMove("e4");
+        gameState.applyMove("a6");
+        gameState.applyMove("e5");
+        gameState.applyMove("d5"); // Black double push sets en passant target
+
+        assertThat(gameState.getEnPassantTargetSquare()).isEqualTo("d6");
+
+        gameState.applyMove("Nf3"); // White makes a non-pawn move
+
         assertThat(gameState.getEnPassantTargetSquare()).isNull();
     }
 
     @Test
     void en_passant_target_square_cleared_on_non_en_passant_pawn_move() {
-        // En passant target should be cleared if pawn makes normal move instead of en passant
+        gameState.applyMove("e4");
+        gameState.applyMove("a6");
+        gameState.applyMove("e5");
+        gameState.applyMove("d5"); // Black double push sets en passant target
+
+        assertThat(gameState.getEnPassantTargetSquare()).isEqualTo("d6");
+
+        gameState.applyMove("h3"); // White makes a different pawn move
+
         assertThat(gameState.getEnPassantTargetSquare()).isNull();
     }
 
     @Test
     void en_passant_invalid_if_not_on_correct_rank() {
-        // Pawn cannot en passant if not on the correct rank (4 for white, 5 for black)
-        
-        for (int r = 0; r < 8; r++) {
-            for (int c = 0; c < 8; c++) {
-                board.getSquares()[r][c] = null;
-            }
-        }
-        
-        // White pawn at rank 3 (row=5) - wrong rank for en passant
-        Piece whitePawn = new Pawn(Color.WHITE);
-        board.getSquares()[5][0] = whitePawn;
-        
-        gameState = GameState.initial();
-        
-        // No en passant should be possible from rank 3
-        assertThat(gameState.getEnPassantTargetSquare()).isNull();
-    }
+        gameState.applyMove("e4");
+        gameState.applyMove("d5"); // Black single push to d5 (relative to black it's 2 squares, but not double
+                                   // push from start)
+        // Wait, d5 is a double push for black pawn on d7.
+        // Let's do a sequence where black pawn is on d5, but it wasn't a double push
+        // just now.
+        gameState.applyMove("e5");
+        gameState.applyMove("d4");
+        // Now black pawn is on d4. White pawn is on e5. They are not adjacent.
+        // If white pushes f4, black pawn on d4 can capture en passant on f3.
+        gameState.applyMove("f4");
+        assertThat(gameState.getEnPassantTargetSquare()).isEqualTo("f3");
 
-    @Test
-    void en_passant_move_type_is_en_passant() {
-        // When en passant is performed, move type should be EN_PASSANT
-        
-        for (int r = 0; r < 8; r++) {
-            for (int c = 0; c < 8; c++) {
-                board.getSquares()[r][c] = null;
-            }
-        }
-        
-        Piece whitePawn = new Pawn(Color.WHITE);
-        board.getSquares()[4][0] = whitePawn;
-        
-        Piece blackPawn = new Pawn(Color.BLACK);
-        board.getSquares()[2][1] = blackPawn;
-        
-        gameState = GameState.initial();
-        
-        // Verify move type handling
-        assertThat(gameState.getBoardState()).isNotNull();
-    }
-
-    @Test
-    void en_passant_bug_exposure_white_captures_black() {
-        // THIS TEST EXPOSES THE KNOWN BUG IN MoveValidator.canEnPassant()
-        // Setting up a scenario where en passant should be legal but might fail due to bug
-        
-        for (int r = 0; r < 8; r++) {
-            for (int c = 0; c < 8; c++) {
-                board.getSquares()[r][c] = null;
-            }
-        }
-        
-        // White pawn on d5 (row=3, col=3)
-        Piece whitePawn = new Pawn(Color.WHITE);
-        board.getSquares()[3][3] = whitePawn;
-        
-        // Black pawn on e7 (row=1, col=4)
-        Piece blackPawn = new Pawn(Color.BLACK);
-        board.getSquares()[1][4] = blackPawn;
-        
-        // Simulate black pawn double-pushing to e5 (row=3, col=4)
-        // This would set en passant target to e6 (row=2, col=4)
-        board.getSquares()[3][4] = blackPawn;
-        board.getSquares()[1][4] = null;
-        
-        // Manually set game state for testing
-        // In real scenario, this would be set during move application
-        gameState = GameState.initial();
-        
-        // NOTE: The test here would fail if we tried to validate the en passant move
-        // against the faulty implementation in MoveValidator.canEnPassant()
-        // This is the bug mentioned in the TODO comment at line 115 in MoveValidator.java
-        
-        assertThat(gameState.getBoardState()).isNotNull();
-    }
-
-    @Test
-    void en_passant_only_valid_immediately_after_double_push() {
-        // En passant is only available immediately after opponent's pawn double-push
-        // If any other move is made first, en passant opportunity is lost
-        
-        assertThat(gameState.getEnPassantTargetSquare()).isNull();
+        List<Move> legalMoves = gameState.getLegalMoves();
+        // The black pawn is on d4, the target is f3. They are not adjacent, so no en
+        // passant.
+        assertThat(legalMoves).noneMatch(m -> m.getMoveType() == MoveType.EN_PASSANT);
     }
 }

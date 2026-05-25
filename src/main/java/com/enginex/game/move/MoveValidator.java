@@ -22,12 +22,8 @@ public class MoveValidator {
                 return false;
             }
 
-            if (!isPseudoLegalMove(board, piece, move, move.getMoveType())) {
-                return false;
-            }
-
             // en passant and castling moves that need to be checked here since they require game state info
-            if (!isSpecialMoveLegal(gameState, board, piece, move, move.getMoveType())) {
+            if (!isPseudoLegalMove(gameState, board, piece, move, move.getMoveType())) {
                 return false;
             }
 
@@ -40,42 +36,24 @@ public class MoveValidator {
         }
     }
 
-    private static boolean isPseudoLegalMove(Board board, Piece piece, Move move, MoveType moveType) {
-        return switch (moveType) {
-            case KING_SIDE_CASTLE, QUEEN_SIDE_CASTLE -> isCastlingShape(piece, move);
-            case EN_PASSANT -> isEnPassantShape(piece, move);
-            default -> piece.canPseudoMoveTo(board, move);
-        };
-    }
 
-    private static boolean isSpecialMoveLegal(
+    private static boolean isPseudoLegalMove(
             GameState gameState,
             Board board,
             Piece piece,
             Move move,
             MoveType moveType) {
         return switch (moveType) {
+            // assumes movetype is correctly set by caller, 
+            // so we don't need to check if it's actually a valid castle or en passant move here, 
+            // just that the conditions for performing those moves are met
+            // may cause bugs if movetype is incorrectly set(?)
             case KING_SIDE_CASTLE, QUEEN_SIDE_CASTLE -> canCastle(gameState, board, move, moveType);
             case EN_PASSANT -> canEnPassant(gameState, board, piece, move);
-            default -> true;
+            default -> piece.canPseudoMoveTo(board, move);
         };
     }
 
-    private static boolean isCastlingShape(Piece piece, Move move) {
-        return piece.getType() == PieceType.KING
-                && move.getFromRow() == move.getToRow()
-                && Math.abs(move.getToCol() - move.getFromCol()) == 2;
-    }
-
-    private static boolean isEnPassantShape(Piece piece, Move move) {
-        if (!(piece instanceof Pawn)) {
-            return false;
-        }
-
-        int direction = piece.getColor() == Color.WHITE ? 1 : -1;
-        return move.getToRow() - move.getFromRow() == direction
-                && Math.abs(move.getToCol() - move.getFromCol()) == 1;
-    }
 
     private static boolean canCastle(GameState gameState, Board board, Move move, MoveType moveType) {
         boolean kingSide = moveType == MoveType.KING_SIDE_CASTLE;
@@ -101,7 +79,7 @@ public class MoveValidator {
             }
         }
 
-        // Check if king doesn't pass through or isn't currently in check
+        // Check if king doesn't pass through or isn't currently in check or end up in check
         Color opponent = color == Color.WHITE ? Color.BLACK : Color.WHITE;
         for (int col = sourceCol; col != targetCol + step; col += step) {
             if (CheckDetector.isSquareAttacked(board, sourceRow, col, opponent)) {

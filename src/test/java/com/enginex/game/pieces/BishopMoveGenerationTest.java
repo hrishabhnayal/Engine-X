@@ -22,13 +22,13 @@ class BishopMoveGenerationTest {
     void bishop_moves_diagonally_all_directions_from_center() {
         // Place bishop at center (row=4, col=4)
         Piece bishop = new Bishop(Color.WHITE);
-        board.getSquares()[4][4] = bishop;
-        
+        board.getBoardArray()[4][4] = bishop;
+
         List<Move> moves = bishop.generatePseudoLegalMoves(board, 4, 4);
-        
+
         // From center, bishop should have moves in all 4 diagonal directions
         assertThat(moves).isNotEmpty();
-        
+
         // Verify moves in all 4 directions
         assertThat(moves).anyMatch(m -> m.getToRow() == 5 && m.getToCol() == 5); // down-right
         assertThat(moves).anyMatch(m -> m.getToRow() == 5 && m.getToCol() == 3); // down-left
@@ -39,59 +39,59 @@ class BishopMoveGenerationTest {
     @Test
     void bishop_blocked_by_piece() {
         Piece bishop = new Bishop(Color.WHITE);
-        board.getSquares()[4][4] = bishop;
-        
+        board.getBoardArray()[4][4] = bishop;
+
         // Block one diagonal
-        board.getSquares()[5][5] = new Pawn(Color.WHITE);
-        
+        board.getBoardArray()[5][5] = new Pawn(Color.WHITE);
+
         List<Move> moves = bishop.generatePseudoLegalMoves(board, 4, 4);
-        
+
         // Should not be able to move beyond the blocking piece
         assertThat(moves)
-            .filteredOn(m -> m.getToRow() > 5 && m.getToCol() > 5)
-            .isEmpty();
+                .filteredOn(m -> m.getToRow() > 5 && m.getToCol() > 5)
+                .isEmpty();
     }
 
     @Test
     void bishop_can_capture_enemy_piece() {
         Piece bishop = new Bishop(Color.WHITE);
-        board.getSquares()[4][4] = bishop;
-        
+        board.getBoardArray()[4][4] = bishop;
+
         // Place enemy piece on diagonal
-        board.getSquares()[5][5] = new Pawn(Color.BLACK);
-        
+        board.getBoardArray()[5][5] = new Pawn(Color.BLACK);
+
         List<Move> moves = bishop.generatePseudoLegalMoves(board, 4, 4);
-        
+
         // Should have move to capture enemy piece
         assertThat(moves)
-            .filteredOn(m -> m.getToRow() == 5 && m.getToCol() == 5)
-            .hasSize(1);
+                .filteredOn(m -> m.getToRow() == 5 && m.getToCol() == 5)
+                .hasSize(1);
     }
 
     @Test
     void bishop_cannot_move_horizontally() {
         Piece bishop = new Bishop(Color.WHITE);
-        board.getSquares()[4][4] = bishop;
-        
+        board.getBoardArray()[4][4] = bishop;
+
         List<Move> moves = bishop.generatePseudoLegalMoves(board, 4, 4);
-        
+
         // Should not have any horizontal moves (same row)
         assertThat(moves)
-            .filteredOn(m -> m.getToRow() == 4)
-            .isEmpty();
+                .filteredOn(m -> m.getToRow() == 4)
+                .isEmpty();
     }
 
     @Test
     void bishop_cannot_move_vertically() {
         Piece bishop = new Bishop(Color.WHITE);
-        board.getSquares()[4][4] = bishop;
-        
+        board.getBoardArray()[4][4] = bishop;
+
         List<Move> moves = bishop.generatePseudoLegalMoves(board, 4, 4);
-        
+
         // Should not have any vertical moves (same col)
         assertThat(moves)
-            .filteredOn(m -> m.getToCol() == 4)
-            .isEmpty();
+                .filteredOn(m -> m.getToCol() == 4)
+                .isEmpty();
     }
 
     @Test
@@ -99,13 +99,13 @@ class BishopMoveGenerationTest {
         Piece bishop = new Bishop(Color.WHITE);
         for (int r = 0; r < 8; r++) {
             for (int c = 0; c < 8; c++) {
-                board.getSquares()[r][c] = null;
+                board.getBoardArray()[r][c] = null;
             }
         }
-        board.getSquares()[0][0] = bishop;
-        
+        board.getBoardArray()[0][0] = bishop;
+
         List<Move> moves = bishop.generatePseudoLegalMoves(board, 0, 0);
-        
+
         // From corner, should have 7 moves (one diagonal direction with 7 squares)
         assertThat(moves).hasSize(7);
     }
@@ -116,13 +116,13 @@ class BishopMoveGenerationTest {
         // Clear board except bishop
         for (int r = 0; r < 8; r++) {
             for (int c = 0; c < 8; c++) {
-                board.getSquares()[r][c] = null;
+                board.getBoardArray()[r][c] = null;
             }
         }
-        board.getSquares()[0][0] = bishop;
-        
+        board.getBoardArray()[0][0] = bishop;
+
         List<Move> moves = bishop.generatePseudoLegalMoves(board, 0, 0);
-        
+
         // From corner with clear path, should have 7 moves on the long diagonal
         assertThat(moves).hasSize(7);
     }
@@ -133,13 +133,13 @@ class BishopMoveGenerationTest {
         // Clear board except bishop
         for (int r = 0; r < 8; r++) {
             for (int c = 0; c < 8; c++) {
-                board.getSquares()[r][c] = null;
+                board.getBoardArray()[r][c] = null;
             }
         }
-        board.getSquares()[4][4] = bishop;
-        
+        board.getBoardArray()[4][4] = bishop;
+
         List<Move> moves = bishop.generatePseudoLegalMoves(board, 4, 4);
-        
+
         // All moves must be diagonal (abs(rowDiff) == abs(colDiff))
         assertThat(moves).allMatch(m -> {
             int rowDiff = Math.abs(m.getToRow() - 4);

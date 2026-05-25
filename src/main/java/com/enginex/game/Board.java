@@ -12,7 +12,7 @@ import com.enginex.game.pieces.Queen;
 import com.enginex.game.pieces.Rook;
 
 public class Board {
-    //TODO: Move and Board seem tightly coupled? fix them if needed
+    // TODO: Move and Board seem tightly coupled? fix them if needed
     public static final int BOARD_SIZE = 8;
 
     private final Piece[][] squares;
@@ -29,11 +29,11 @@ public class Board {
         }
     }
 
-    public Piece[][] getSquares() {  //TODO: change name to something less confusing
+    public Piece[][] getBoardArray() {
         return squares;
     }
 
-    public Piece getPieceAt(int row, int col) { //TODO: make this private and only allow access via getPieceAt(String square) to avoid confusion?
+    public Piece getPieceAt(int row, int col) {
         if (!isInBounds(row, col)) {
             return null;
         }
@@ -89,7 +89,7 @@ public class Board {
             int rookFromCol = moveType == MoveType.KING_SIDE_CASTLE ? BOARD_SIZE - 1 : 0;
             int rookToCol = moveType == MoveType.KING_SIDE_CASTLE ? toCol - 1 : toCol + 1;
 
-            //move rook, king will be moved in the normal move application logic below
+            // move rook, king will be moved in the normal move application logic below
             movePiece(fromRow, rookFromCol, toRow, rookToCol); // fromRow and toRow are the same for castling
         }
 
@@ -154,6 +154,12 @@ public class Board {
         return new Board(squares);
     }
 
+    public void copyFrom(Board other) {
+        for (int row = 0; row < BOARD_SIZE; row++) {
+            System.arraycopy(other.squares[row], 0, this.squares[row], 0, BOARD_SIZE);
+        }
+    }
+
     public static int[] parseSquare(String square) {
         if (square == null || square.length() != 2) {
             throw new IllegalArgumentException("Invalid square: " + square);
@@ -178,7 +184,7 @@ public class Board {
         return String.valueOf((char) ('a' + col)) + (char) ('1' + row);
     }
 
-    //function to print the board in a human readable format for debugging
+    // function to print the board in a human readable format for debugging
     public void printBoard() {
         for (int row = BOARD_SIZE - 1; row >= 0; row--) {
             System.out.print((row + 1) + " ");
@@ -200,7 +206,7 @@ public class Board {
             }
             System.out.println();
         }
-    
+
         System.out.println("  a b c d e f g h");
     }
 

@@ -25,6 +25,7 @@ public class GameState {
 
     private final Board board;
     private int movesWithoutPawnMoveOrCapture = 0;
+    private int fullmoveNumber = 1;
     private Map<String, Integer> positionHistory;
     private Color currentTurn;
     private CastlingRights castlingRights;
@@ -32,6 +33,7 @@ public class GameState {
 
     private boolean gameOver;
     private String statusMessage;
+    private TerminationReason terminationReason;
 
     public GameState() {
         this.board = new Board();
@@ -41,6 +43,7 @@ public class GameState {
         this.enPassantTargetSquare = null;
         this.gameOver = false;
         this.statusMessage = "Waiting for input";
+        this.terminationReason = TerminationReason.NONE;
         this.positionHistory.put(buildPositionKey(currentTurn), 1);
     }
 
@@ -50,21 +53,22 @@ public class GameState {
 
     public GameState copy() {
         GameState copy = new GameState();
-        for (int r = 0; r < BOARD_SIZE; r++) {
-            System.arraycopy(this.board.getSquares()[r], 0, copy.board.getSquares()[r], 0, BOARD_SIZE);
-        }
+
+        copy.board.copyFrom(this.board);
         copy.movesWithoutPawnMoveOrCapture = this.movesWithoutPawnMoveOrCapture;
+        copy.fullmoveNumber = this.fullmoveNumber;
         copy.positionHistory = new HashMap<>(this.positionHistory);
         copy.currentTurn = this.currentTurn;
         copy.castlingRights = this.castlingRights.copy();
         copy.enPassantTargetSquare = this.enPassantTargetSquare;
         copy.gameOver = this.gameOver;
         copy.statusMessage = this.statusMessage;
+        copy.terminationReason = this.terminationReason;
         return copy;
     }
 
     public Piece[][] getBoard() {
-        return board.getSquares();
+        return board.getBoardArray();
     }
 
     public Board getBoardState() {
@@ -77,7 +81,7 @@ public class GameState {
             return legalMoves;
         }
 
-        Piece[][] squares = board.getSquares();
+        Piece[][] squares = board.getBoardArray();
         for (int row = 0; row < BOARD_SIZE; row++) {
             for (int col = 0; col < BOARD_SIZE; col++) {
                 Piece piece = squares[row][col];
@@ -87,7 +91,8 @@ public class GameState {
 
                 addStandardLegalMoves(legalMoves, piece, row, col);
 
-                // since en passant and castling legality depends on the board state, we check them separately after generating standard moves
+                // since en passant and castling legality depends on the board state, we check
+                // them separately after generating standard moves
                 if (piece instanceof Pawn) {
                     addEnPassantLegalMoves(legalMoves, row, col);
                 } else if (piece.getType() == PieceType.KING) {
@@ -111,12 +116,24 @@ public class GameState {
         return currentTurn;
     }
 
+    public int getHalfmoveClock() {
+        return movesWithoutPawnMoveOrCapture;
+    }
+
+    public int getFullmoveNumber() {
+        return fullmoveNumber;
+    }
+
     public CastlingRights getCastlingRights() {
         return castlingRights;
     }
 
     public String getEnPassantTargetSquare() {
         return enPassantTargetSquare;
+    }
+
+    public TerminationReason getTerminationReason() {
+        return terminationReason;
     }
 
     public void flipTurn() {
@@ -127,6 +144,7 @@ public class GameState {
         if (isTerminalCommand(sanMove)) {
             gameOver = true;
             statusMessage = "Game ended by user command";
+            terminationReason = TerminationReason.USER_TERMINATED;
             return;
         }
 
@@ -138,7 +156,11 @@ public class GameState {
             throw new InvalidMoveException("Illegal move: null");
         }
 
+        Color movingSide = currentTurn;
         if (updateBoard(move)) {
+            if (movingSide == Color.BLACK) {
+                fullmoveNumber++;
+            }
             flipTurn();
         }
     }
@@ -152,7 +174,6 @@ public class GameState {
             throw new InvalidMoveException("Illegal move: " + move.toUci());
         }
 
-        
         Piece capturedPiece = getCapturedPiece(move, move.getMoveType());
 
         enPassantTargetSquare = null;
@@ -169,6 +190,8 @@ public class GameState {
     }
 
     private void updateGameState(Piece movingPiece, Piece capturedPiece) {
+        terminationReason = TerminationReason.NONE;
+
         if (!(movingPiece instanceof Pawn) && capturedPiece == null) {
             movesWithoutPawnMoveOrCapture++;
         } else {
@@ -178,6 +201,7 @@ public class GameState {
         if (movesWithoutPawnMoveOrCapture >= 100) { // 50 full moves = 100 half moves
             gameOver = true;
             statusMessage = "Game ended: 50-move rule";
+            terminationReason = TerminationReason.FIFTY_MOVE_RULE;
             return;
         }
 
@@ -187,20 +211,25 @@ public class GameState {
         if (positionHistory.get(positionKey) >= 3) {
             gameOver = true;
             statusMessage = "Game ended: threefold repetition";
+            terminationReason = TerminationReason.THREEFOLD_REPETITION;
             return;
         }
 
         if (GameFinishedChecks.isInsufficientMaterial(board)) {
             gameOver = true;
             statusMessage = "Game ended: insufficient material";
+            terminationReason = TerminationReason.INSUFFICIENT_MATERIAL;
             return;
         } else if (GameFinishedChecks.isCheckmate(board, currentTurn)) {
             gameOver = true;
-            statusMessage = "Game ended: checkmate";
+            statusMessage = "Game ended: checkmate!" + "\n"
+                    + (currentTurn == Color.WHITE ? "Black wins" : " White wins" + "!!");
+            terminationReason = TerminationReason.CHECKMATE;
             return;
         } else if (GameFinishedChecks.isStalemate(board, currentTurn)) {
             gameOver = true;
             statusMessage = "Game ended: stalemate";
+            terminationReason = TerminationReason.STALEMATE;
             return;
         }
     }
@@ -277,7 +306,8 @@ public class GameState {
 
     private Piece getCapturedPiece(Move move, MoveType moveType) {
         if (moveType == MoveType.EN_PASSANT) {
-            // since the captured pawn is above the target square for en passant, we need to get it from the fromRow and toCol
+            // since the captured pawn is above the target square for en passant, we need to
+            // get it from the fromRow and toCol
             return board.getPieceAt(move.getFromRow(), move.getToCol());
         }
         return board.getPieceAt(move.getToRow(), move.getToCol());
@@ -286,8 +316,9 @@ public class GameState {
     private void addStandardLegalMoves(List<Move> legalMoves, Piece piece, int row, int col) {
         for (Move candidateMove : piece.generatePseudoLegalMoves(board, row, col)) {
             if (piece instanceof Pawn && isPromotionRank(piece, candidateMove.getToRow())) {
-                for (char promotionPiece : new char[] {'q', 'r', 'b', 'n'}) {
-                    addIfLegal(legalMoves, new Move(row, col, candidateMove.getToRow(), candidateMove.getToCol(), promotionPiece));
+                for (char promotionPiece : new char[] { 'q', 'r', 'b', 'n' }) {
+                    addIfLegal(legalMoves,
+                            new Move(row, col, candidateMove.getToRow(), candidateMove.getToCol(), promotionPiece));
                 }
                 continue;
             }
